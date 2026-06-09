@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#faf7f2">
+<meta name="description" content="Gestiona tu biblioteca personal">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<title>Páginas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #faf7f2;
+  --bg2: #f3ede3;
+  --surface: #ffffff;
+  --surface2: #f7f3ee;
+  --border: rgba(160,130,90,0.18);
+  --border2: rgba(160,130,90,0.32);
+  --accent: #8b5e3c;
+  --accent-light: #f0e6d8;
+  --accent2: #c47f4a;
+  --text: #2c1f0e;
+  --text2: #7a6248;
+  --text3: #b09a80;
+  --green: #3d7a54;
+  --green-bg: #eaf4ee;
+  --amber: #a06020;
+  --amber-bg: #fdf3e3;
+  --blue: #2e5fa3;
+  --blue-bg: #e8eef9;
+  --pink: #a03060;
+  --pink-bg: #f9e8ee;
+  --red: #b03030;
+  --red-bg: #faeaea;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* TOPBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(250,247,242,0.92);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 18px;
+  backdrop-filter: blur(12px);
+}
+.topbar-brand { display: flex; align-items: center; gap: 8px; }
+.topbar-logo {
+  width: 32px; height: 32px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.topbar h1 {
+  font-family: 'Lora', serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+
+/* TABS */
+.tabs {
+  display: flex; gap: 4px;
+  padding: 12px 16px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  padding: 7px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  border: 1.5px solid transparent;
+  color: var(--text2);
+  background: transparent;
+  transition: all 0.15s;
+  display: flex; align-items: center; gap: 5px;
+}
+.tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+.tab:not(.active):hover { background: var(--accent-light); color: var(--accent); border-color: var(--border2); }
+.tab .count {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 9px;
+  background: rgba(0,0,0,0.08);
+}
+.tab.active .count { background: rgba(255,255,255,0.25); color: white; }
+
+/* SEARCH */
+.search-wrap { padding: 10px 16px; }
+.search-inner {
+  position: relative;
+  display: flex; align-items: center;
+}
+.search-inner input {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  padding: 9px 14px 9px 36px;
+  outline: none;
+  transition: border-color 0.15s;
+  font-family: 'Inter', sans-serif;
+}
+.search-inner input:focus { border-color: var(--accent2); }
+.search-inner input::placeholder { color: var(--text3); }
+.search-icon {
+  position: absolute; left: 11px;
+  color: var(--text3); font-size: 15px; pointer-events: none;
+}
+
+/* BOOK LIST */
+.book-list {
+  padding: 4px 16px 120px;
+  display: flex; flex-direction: column; gap: 9px;
+}
+
+.empty-state {
+  text-align: center; padding: 52px 20px;
+  color: var(--text3);
+}
+.empty-state .ei { font-size: 44px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; line-height: 1.7; color: var(--text2); }
+.empty-state button {
+  margin-top: 14px;
+  background: var(--accent); color: white;
+  border: none; border-radius: var(--radius-sm);
+  padding: 10px 22px; font-size: 14px; font-weight: 500;
+  cursor: pointer; font-family: inherit;
+}
+
+/* BOOK CARD */
+.book-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  position: relative;
+  overflow: hidden;
+}
+.book-card:hover { border-color: var(--border2); box-shadow: 0 2px 12px rgba(139,94,60,0.08); }
+.book-card::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+  width: 3px; border-radius: 3px 0 0 3px;
+}
+.book-card.leyendo::before { background: var(--amber); }
+.book-card.leido::before { background: var(--green); }
+.book-card.pendiente::before { background: var(--text3); }
+.book-card.deseado::before { background: var(--pink); }
+.book-card.prestado::before { background: var(--blue); }
+
+.book-card-inner { display: flex; gap: 12px; align-items: flex-start; }
+.book-cover {
+  width: 50px; height: 70px; border-radius: 6px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Lora', serif; font-size: 16px; font-weight: 600;
+  color: white; overflow: hidden;
+  background: linear-gradient(145deg, var(--accent), var(--accent2));
+}
+.book-cover img { width: 100%; height: 100%; object-fit: cover; }
+
+.book-info { flex: 1; min-width: 0; }
+.book-title { font-family: 'Lora', serif; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.book-author { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.book-meta { display: flex; gap: 6px; align-items: center; margin-top: 7px; flex-wrap: wrap; }
+
+.badge {
+  font-size: 11px; padding: 2px 8px; border-radius: 9px; font-weight: 500; white-space: nowrap;
+}
+.badge.leyendo { background: var(--amber-bg); color: var(--amber); }
+.badge.leido { background: var(--green-bg); color: var(--green); }
+.badge.pendiente { background: var(--surface2); color: var(--text3); }
+.badge.deseado { background: var(--pink-bg); color: var(--pink); }
+.badge.prestado { background: var(--blue-bg); color: var(--blue); }
+.badge.genre { background: var(--accent-light); color: var(--accent); }
+
+.book-progress { margin-top: 7px; display: flex; align-items: center; gap: 8px; }
+.progress-bar { flex: 1; height: 3px; background: var(--bg2); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--amber); border-radius: 2px; }
+.progress-label { font-size: 11px; color: var(--text3); }
+
+.loan-info { font-size: 11px; color: var(--blue); margin-top: 5px; display: flex; align-items: center; gap: 3px; }
+.notes-count { font-size: 11px; color: var(--text3); margin-top: 5px; }
+
+/* FAB */
+.fab {
+  position: fixed; bottom: 70px; right: 18px;
+  background: var(--accent); color: white;
+  border: none; border-radius: 16px;
+  width: 54px; height: 54px; font-size: 26px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 16px rgba(139,94,60,0.35);
+  transition: transform 0.15s;
+  z-index: 50;
+}
+.fab:active { transform: scale(0.93); }
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  background: rgba(250,247,242,0.95);
+  border-top: 1px solid var(--border);
+  display: flex; z-index: 100;
+  backdrop-filter: blur(10px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  padding: 9px 0 7px; font-size: 10px;
+  color: var(--text3); cursor: pointer;
+  border: none; background: none;
+  transition: color 0.15s; gap: 3px;
+  font-family: 'Inter', sans-serif;
+}
+.nav-item .ni { font-size: 20px; }
+.nav-item.active { color: var(--accent); }
+
+/* STATS */
+.stats-view { padding: 16px 16px 120px; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+.stat-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--radius); padding: 14px 16px;
+}
+.stat-number { font-family: 'Lora', serif; font-size: 30px; font-weight: 600; color: var(--accent); }
+.stat-label { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.stat-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.section-head { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 10px; }
+.genre-list { display: flex; flex-direction: column; gap: 7px; margin-bottom: 18px; }
+.genre-row { display: flex; align-items: center; gap: 10px; }
+.genre-name { font-size: 13px; width: 110px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+.genre-bar-wrap { flex: 1; height: 5px; background: var(--bg2); border-radius: 3px; overflow: hidden; }
+.genre-bar-fill { height: 100%; border-radius: 3px; background: var(--accent2); }
+.genre-count { font-size: 12px; color: var(--text3); width: 18px; text-align: right; }
+.year-bars { display: flex; gap: 5px; align-items: flex-end; margin-bottom: 18px; }
+.year-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.year-bar { width: 100%; background: var(--accent-light); border: 1.5px solid var(--accent2); border-radius: 4px 4px 0 0; min-height: 4px; }
+.year-lbl { font-size: 9px; color: var(--text3); }
+.year-num { font-size: 10px; color: var(--text2); font-weight: 500; }
+
+.loans-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.loan-card {
+  background: var(--surface); border: 1.5px solid var(--blue-bg);
+  border-radius: var(--radius-sm); padding: 11px 13px;
+  display: flex; gap: 10px; align-items: flex-start;
+}
+.loan-card-info { flex: 1; }
+.loan-card-title { font-size: 14px; font-weight: 500; color: var(--text); }
+.loan-card-who { font-size: 12px; color: var(--blue); margin-top: 2px; }
+.loan-card-when { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.loan-card-days {
+  font-size: 11px; padding: 2px 8px; border-radius: 8px; white-space: nowrap;
+  align-self: center;
+}
+.loan-card-days.over { background: var(--red-bg); color: var(--red); }
+.loan-card-days.soon { background: var(--amber-bg); color: var(--amber); }
+.loan-card-days.ok { background: var(--green-bg); color: var(--green); }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(44,31,14,0.5);
+  z-index: 200;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg);
+  border-radius: 22px 22px 0 0;
+  padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px));
+  max-height: 93vh; overflow-y: auto;
+  transform: translateY(24px); transition: transform 0.25s;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-handle {
+  width: 36px; height: 4px; background: var(--border2);
+  border-radius: 2px; margin: 0 auto 18px;
+}
+.modal-title { font-family: 'Lora', serif; font-size: 19px; font-weight: 600; margin-bottom: 18px; color: var(--text); }
+
+/* FORM */
+.form-group { margin-bottom: 14px; }
+.form-label {
+  font-size: 11px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 0.6px;
+  display: block; margin-bottom: 5px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 15px; padding: 10px 12px;
+  outline: none; transition: border-color 0.15s;
+  font-family: 'Inter', sans-serif;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--accent2); }
+.form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+.form-select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='%23b09a80'%3E%3Cpath d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+.form-select option { background: var(--surface); }
+.form-textarea { resize: none; line-height: 1.5; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* COVER UPLOAD */
+.cover-upload-area {
+  border: 2px dashed var(--border2);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  text-align: center; cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+  position: relative; overflow: hidden;
+}
+.cover-upload-area:hover { border-color: var(--accent2); background: var(--accent-light); }
+.cover-upload-area input[type=file] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer;
+}
+.cover-preview-wrap {
+  display: flex; align-items: center; gap: 12px;
+}
+.cover-preview-img {
+  width: 60px; height: 84px; border-radius: 6px;
+  object-fit: cover; border: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+.cover-upload-text { font-size: 13px; color: var(--text2); }
+.cover-upload-text strong { color: var(--accent); display: block; margin-bottom: 2px; }
+.cover-upload-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.cover-clear-btn {
+  font-size: 12px; color: var(--red); background: none; border: none;
+  cursor: pointer; font-family: inherit; padding: 4px 0;
+  text-decoration: underline;
+}
+
+/* RATING */
+.rating-stars { display: flex; gap: 5px; }
+.star { font-size: 28px; cursor: pointer; color: var(--border2); transition: color 0.1s; }
+.star.lit { color: var(--amber); }
+
+/* PROGRESS */
+.progress-row { display: flex; align-items: center; gap: 10px; }
+.progress-row input[type=range] { flex: 1; accent-color: var(--amber); }
+.progress-row span { font-size: 14px; font-weight: 600; color: var(--amber); min-width: 36px; text-align: right; }
+
+/* BUTTONS */
+.btn-row { display: flex; gap: 8px; margin-top: 8px; }
+.btn { flex: 1; padding: 12px; border-radius: var(--radius-sm); font-size: 15px; font-weight: 500; cursor: pointer; border: none; transition: opacity 0.15s; font-family: 'Inter', sans-serif; }
+.btn:active { opacity: 0.8; }
+.btn-primary { background: var(--accent); color: white; }
+.btn-ghost { background: var(--surface2); color: var(--text2); border: 1.5px solid var(--border); }
+.btn-danger { background: var(--red-bg); color: var(--red); border: 1.5px solid rgba(176,48,48,0.15); }
+
+/* OL SEARCH */
+.ol-results {
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: var(--surface); border: 1.5px solid var(--border2);
+  border-radius: var(--radius-sm); z-index: 300;
+  max-height: 250px; overflow-y: auto;
+  box-shadow: 0 4px 16px rgba(139,94,60,0.12);
+}
+.ol-result {
+  display: flex; gap: 10px; align-items: center;
+  padding: 9px 13px; cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+.ol-result:last-child { border-bottom: none; }
+.ol-result:hover { background: var(--accent-light); }
+.ol-result img { width: 30px; height: 44px; border-radius: 4px; object-fit: cover; }
+.ol-result .noi { width: 30px; height: 44px; border-radius: 4px; background: var(--bg2); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.ol-rt { font-size: 13px; font-weight: 500; color: var(--text); }
+.ol-ra { font-size: 12px; color: var(--text3); }
+.spinner { padding: 14px; text-align: center; font-size: 13px; color: var(--text3); }
+
+.search-pos { position: relative; }
+
+/* DETAIL */
+.detail-hero { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+.detail-cover {
+  width: 70px; height: 98px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Lora', serif; font-size: 24px; font-weight: 600; color: white;
+  background: linear-gradient(145deg, var(--accent), var(--accent2));
+  overflow: hidden; border: 1.5px solid var(--border);
+}
+.detail-cover img { width: 100%; height: 100%; object-fit: cover; }
+.detail-title { font-family: 'Lora', serif; font-size: 17px; font-weight: 600; line-height: 1.3; margin-bottom: 3px; }
+.detail-author { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+.d-stars { display: flex; gap: 2px; }
+.d-star { font-size: 16px; color: var(--border2); }
+.d-star.lit { color: var(--amber); }
+
+.detail-section { margin-bottom: 18px; }
+.detail-sh { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 9px; }
+
+.notes-list { display: flex; flex-direction: column; gap: 8px; }
+.note-item {
+  background: var(--surface);
+  border-left: 2.5px solid var(--accent2);
+  border-radius: 0 8px 8px 0;
+  padding: 9px 10px 9px 12px;
+  font-size: 14px; line-height: 1.6; color: var(--text2);
+  position: relative;
+}
+.note-date { font-size: 11px; color: var(--text3); margin-top: 4px; }
+.note-del { position: absolute; top: 7px; right: 8px; font-size: 16px; cursor: pointer; color: var(--text3); background: none; border: none; }
+.note-del:hover { color: var(--red); }
+.add-note-row { display: flex; gap: 8px; margin-top: 8px; }
+.add-note-row textarea {
+  flex: 1; background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  color: var(--text); font-size: 14px; line-height: 1.5;
+  padding: 9px 11px; outline: none; resize: none;
+  font-family: 'Inter', sans-serif; min-height: 56px;
+}
+.add-note-row textarea:focus { border-color: var(--accent2); }
+.add-note-row button {
+  background: var(--accent); color: white; border: none;
+  border-radius: var(--radius-sm); padding: 9px 14px;
+  font-size: 13px; font-weight: 500; cursor: pointer; align-self: flex-end;
+  font-family: inherit;
+}
+
+.loan-detail-box {
+  background: var(--blue-bg); border-radius: var(--radius-sm);
+  padding: 10px 13px; font-size: 13px; color: var(--blue);
+  margin-bottom: 14px;
+}
+
+/* SECTION DIVIDER */
+.form-divider { height: 1px; background: var(--border); margin: 16px 0; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">📚</div>
+    <h1>páginas</h1>
+  </div>
+</div>
+
+<div id="view-library">
+  <div class="tabs" id="tabs"></div>
+  <div class="search-wrap">
+    <div class="search-inner">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-filter" placeholder="Buscar título o autor…" oninput="renderList()">
+    </div>
+  </div>
+  <div class="book-list" id="book-list"></div>
+</div>
+
+<div id="view-stats" style="display:none">
+  <div class="stats-view" id="stats-content"></div>
+</div>
+
+<button class="fab" onclick="openAddModal()">＋</button>
+
+<div class="bottom-nav">
+  <button class="nav-item active" id="nav-library" onclick="showView('library')">
+    <span class="ni">📚</span><span>Biblioteca</span>
+  </button>
+  <button class="nav-item" id="nav-stats" onclick="showView('stats')">
+    <span class="ni">📊</span><span>Estadísticas</span>
+  </button>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div class="modal-overlay" id="add-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">Añadir libro</div>
+
+    <!-- OL Search -->
+    <div class="form-group">
+      <label class="form-label">Buscar y autocompletar (Open Library)</label>
+      <div class="search-pos">
+        <input type="text" class="form-input" id="ol-search" placeholder="Escribe el título para buscar…" oninput="olDebounce()" autocomplete="off">
+        <div class="ol-results" id="ol-results" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- Cover upload -->
+    <div class="form-group">
+      <label class="form-label">Portada</label>
+      <div class="cover-upload-area" id="cover-drop" onclick="document.getElementById('cover-file').click()">
+        <input type="file" id="cover-file" accept="image/*" onchange="handleCoverFile(event)" style="display:none">
+        <div id="cover-upload-inner">
+          <div class="cover-upload-text">
+            <strong>📷 Subir foto de portada</strong>
+            Toca para elegir una imagen
+          </div>
+          <div class="cover-upload-sub">JPG, PNG · se ajustará automáticamente</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Título *</label>
+        <input type="text" class="form-input" id="f-title" placeholder="Título del libro">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Autor</label>
+        <input type="text" class="form-input" id="f-author" placeholder="Autor">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Género</label>
+        <input type="text" class="form-input" id="f-genre" placeholder="Ficción, Historia…">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Año</label>
+        <input type="number" class="form-input" id="f-year" placeholder="2024" min="1000" max="2099">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Estado</label>
+      <select class="form-select" id="f-status" onchange="updateFormSections()">
+        <option value="pendiente">📋 Pendiente de leer</option>
+        <option value="leyendo">📖 Leyendo ahora</option>
+        <option value="leido">✅ Ya lo leí</option>
+        <option value="deseado">💛 Lo deseo</option>
+        <option value="prestado">🔵 Prestado</option>
+      </select>
+    </div>
+
+    <div id="section-progress" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Progreso de lectura</label>
+        <div class="progress-row">
+          <input type="range" min="0" max="100" value="0" id="f-progress" step="1" oninput="document.getElementById('prog-v').textContent=this.value+'%'">
+          <span id="prog-v">0%</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-rating" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Valoración</label>
+        <div class="rating-stars" id="rating-stars">
+          <span class="star" onclick="setRating(1)">★</span>
+          <span class="star" onclick="setRating(2)">★</span>
+          <span class="star" onclick="setRating(3)">★</span>
+          <span class="star" onclick="setRating(4)">★</span>
+          <span class="star" onclick="setRating(5)">★</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="section-loan" style="display:none">
+      <div class="form-divider"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Prestado a</label>
+          <input type="text" class="form-input" id="f-loan-who" placeholder="Nombre">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Fecha préstamo</label>
+          <input type="date" class="form-input" id="f-loan-date">
+        </div>
+      </div>
+    </div>
+
+    <input type="hidden" id="f-cover">
+    <input type="hidden" id="f-rating" value="0">
+    <input type="hidden" id="editing-id">
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeModal('add-modal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveBook()">Guardar</button>
+    </div>
+    <div id="delete-row" style="display:none; margin-top:8px">
+      <button class="btn btn-danger" style="width:100%" onclick="deleteBook()">Eliminar libro</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div id="detail-content"></div>
+  </div>
+</div>
+
+<script>
+let books = JSON.parse(localStorage.getItem('paginas_v1') || '[]');
+let currentTab = 'todos';
+let currentRating = 0;
+let olTimer = null;
+let currentDetailId = null;
+
+function save() { localStorage.setItem('paginas_v1', JSON.stringify(books)); }
+function initials(t) { return (t||'?').slice(0,2).toUpperCase(); }
+
+// TABS
+function renderTabs() {
+  const c = { todos: books.length, leyendo: 0, leido: 0, pendiente: 0, deseado: 0, prestado: 0 };
+  books.forEach(b => { if (c[b.status] !== undefined) c[b.status]++; });
+  const defs = [
+    {k:'todos', l:'Todos'},
+    {k:'leyendo', l:'Leyendo'},
+    {k:'pendiente', l:'Pendientes'},
+    {k:'leido', l:'Leídos'},
+    {k:'deseado', l:'Deseados'},
+    {k:'prestado', l:'Prestados'},
+  ];
+  document.getElementById('tabs').innerHTML = defs.map(t =>
+    `<button class="tab ${currentTab===t.k?'active':''}" onclick="setTab('${t.k}')">
+      ${t.l} <span class="count">${c[t.k]}</span>
+    </button>`
+  ).join('');
+}
+
+function setTab(t) { currentTab = t; renderTabs(); renderList(); }
+
+// LIST
+function renderList() {
+  const q = document.getElementById('search-filter').value.toLowerCase();
+  let list = books.filter(b => {
+    if (currentTab !== 'todos' && b.status !== currentTab) return false;
+    if (q && !b.title.toLowerCase().includes(q) && !(b.author||'').toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const el = document.getElementById('book-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state">
+      <div class="ei">${books.length ? '🔍' : '📖'}</div>
+      <p>${books.length ? 'No hay libros en esta categoría.' : 'Tu biblioteca está vacía.\nAñade tu primer libro.'}</p>
+      ${!books.length ? '<button onclick="openAddModal()">Añadir libro</button>' : ''}
+    </div>`; return;
+  }
+
+  el.innerHTML = list.map(b => {
+    const cover = b.cover
+      ? `<div class="book-cover"><img src="${b.cover}" alt=""></div>`
+      : `<div class="book-cover">${initials(b.title)}</div>`;
+    const stLabel = {leyendo:'Leyendo',leido:'Leído',pendiente:'Pendiente',deseado:'Deseado',prestado:'Prestado'}[b.status]||b.status;
+    const progress = b.status==='leyendo' ? `<div class="book-progress"><div class="progress-bar"><div class="progress-fill" style="width:${b.progress||0}%"></div></div><span class="progress-label">${b.progress||0}%</span></div>` : '';
+    const loanInfo = b.status==='prestado' && b.loanWho ? `<div class="loan-info">🔵 Prestado a ${b.loanWho}${b.loanDate?' · '+fmtDate(b.loanDate):''}</div>` : '';
+    const notes = (b.notes||[]).length ? `<div class="notes-count">💬 ${b.notes.length} nota${b.notes.length>1?'s':''}</div>` : '';
+    return `<div class="book-card ${b.status}" onclick="openDetail('${b.id}')">
+      <div class="book-card-inner">
+        ${cover}
+        <div class="book-info">
+          <div class="book-title">${b.title}</div>
+          <div class="book-author">${b.author||'Autor desconocido'}${b.year?' · '+b.year:''}</div>
+          <div class="book-meta">
+            <span class="badge ${b.status}">${stLabel}</span>
+            ${b.genre?`<span class="badge genre">${b.genre}</span>`:''}
+          </div>
+          ${progress}${loanInfo}${notes}
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function fmtDate(s) {
+  if (!s) return '';
+  const d = new Date(s + 'T00:00:00');
+  return d.toLocaleDateString('es-ES', {day:'numeric',month:'short',year:'numeric'});
+}
+
+// ADD MODAL
+function openAddModal(id) {
+  document.getElementById('modal-title').textContent = id ? 'Editar libro' : 'Añadir libro';
+  document.getElementById('delete-row').style.display = id ? '' : 'none';
+  document.getElementById('ol-search').value = '';
+  document.getElementById('ol-results').style.display = 'none';
+  currentRating = 0; setRating(0, true);
+  resetCoverUI();
+
+  if (id) {
+    const b = books.find(x=>x.id===id);
+    if (!b) return;
+    document.getElementById('f-title').value = b.title||'';
+    document.getElementById('f-author').value = b.author||'';
+    document.getElementById('f-genre').value = b.genre||'';
+    document.getElementById('f-year').value = b.year||'';
+    document.getElementById('f-status').value = b.status||'pendiente';
+    document.getElementById('f-progress').value = b.progress||0;
+    document.getElementById('prog-v').textContent = (b.progress||0)+'%';
+    document.getElementById('f-cover').value = b.cover||'';
+    document.getElementById('f-loan-who').value = b.loanWho||'';
+    document.getElementById('f-loan-date').value = b.loanDate||'';
+    document.getElementById('editing-id').value = id;
+    currentRating = b.rating||0; setRating(currentRating, true);
+    if (b.cover) showCoverPreview(b.cover);
+  } else {
+    document.getElementById('f-title').value = '';
+    document.getElementById('f-author').value = '';
+    document.getElementById('f-genre').value = '';
+    document.getElementById('f-year').value = '';
+    document.getElementById('f-status').value = 'pendiente';
+    document.getElementById('f-progress').value = 0;
+    document.getElementById('prog-v').textContent = '0%';
+    document.getElementById('f-cover').value = '';
+    document.getElementById('f-loan-who').value = '';
+    document.getElementById('f-loan-date').value = new Date().toISOString().slice(0,10);
+    document.getElementById('editing-id').value = '';
+  }
+  updateFormSections();
+  document.getElementById('add-modal').classList.add('open');
+}
+
+function updateFormSections() {
+  const s = document.getElementById('f-status').value;
+  document.getElementById('section-progress').style.display = s==='leyendo' ? '' : 'none';
+  document.getElementById('section-rating').style.display = s==='leido' ? '' : 'none';
+  document.getElementById('section-loan').style.display = s==='prestado' ? '' : 'none';
+}
+
+// COVER
+function handleCoverFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const MAX = 400;
+      let w = img.width, h = img.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX/w); w = MAX; }
+        else { w = Math.round(w * MAX/h); h = MAX; }
+      }
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      const data = canvas.toDataURL('image/jpeg', 0.82);
+      document.getElementById('f-cover').value = data;
+      showCoverPreview(data);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function showCoverPreview(src) {
+  document.getElementById('cover-upload-inner').innerHTML = `
+    <div class="cover-preview-wrap">
+      <img src="${src}" class="cover-preview-img" alt="Portada">
+      <div>
+        <div class="cover-upload-text"><strong>Portada cargada</strong>Toca para cambiarla</div>
+        <button class="cover-clear-btn" onclick="event.stopPropagation();clearCover()">Quitar imagen</button>
+      </div>
+    </div>`;
+}
+
+function resetCoverUI() {
+  document.getElementById('cover-upload-inner').innerHTML = `
+    <div class="cover-upload-text">
+      <strong>📷 Subir foto de portada</strong>
+      Toca para elegir una imagen
+    </div>
+    <div class="cover-upload-sub">JPG, PNG · se ajustará automáticamente</div>`;
+  document.getElementById('cover-file').value = '';
+}
+
+function clearCover() {
+  document.getElementById('f-cover').value = '';
+  resetCoverUI();
+}
+
+// RATING
+function setRating(n, noSet) {
+  if (!noSet) { currentRating = n; document.getElementById('f-rating').value = n; }
+  document.querySelectorAll('.star').forEach((s,i) => s.classList.toggle('lit', i < (noSet ? currentRating : n)));
+}
+
+// SAVE
+function saveBook() {
+  const title = document.getElementById('f-title').value.trim();
+  if (!title) { document.getElementById('f-title').focus(); return; }
+  const id = document.getElementById('editing-id').value;
+  const status = document.getElementById('f-status').value;
+  const prev = id ? books.find(x=>x.id===id) : null;
+  const book = {
+    id: id || Date.now().toString(),
+    title,
+    author: document.getElementById('f-author').value.trim(),
+    genre: document.getElementById('f-genre').value.trim(),
+    year: parseInt(document.getElementById('f-year').value)||null,
+    status,
+    progress: parseInt(document.getElementById('f-progress').value)||0,
+    cover: document.getElementById('f-cover').value,
+    rating: parseInt(document.getElementById('f-rating').value)||0,
+    notes: prev ? prev.notes||[] : [],
+    addedAt: prev ? prev.addedAt : Date.now(),
+    finishedAt: status==='leido' ? (prev && prev.finishedAt ? prev.finishedAt : Date.now()) : null,
+    loanWho: status==='prestado' ? document.getElementById('f-loan-who').value.trim() : '',
+    loanDate: status==='prestado' ? document.getElementById('f-loan-date').value : '',
+  };
+  if (id) { const i = books.findIndex(x=>x.id===id); books[i] = book; }
+  else books.unshift(book);
+  save(); renderList(); renderTabs(); closeModal('add-modal');
+}
+
+function deleteBook() {
+  const id = document.getElementById('editing-id').value;
+  books = books.filter(x=>x.id!==id);
+  save(); renderList(); renderTabs();
+  closeModal('add-modal'); closeModal('detail-modal');
+}
+
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// DETAIL
+function openDetail(id) {
+  currentDetailId = id;
+  const b = books.find(x=>x.id===id);
+  if (!b) return;
+
+  const cover = b.cover
+    ? `<div class="detail-cover"><img src="${b.cover}" alt="Portada"></div>`
+    : `<div class="detail-cover">${initials(b.title)}</div>`;
+
+  const stars = [1,2,3,4,5].map(i=>`<span class="d-star ${i<=(b.rating||0)?'lit':''}">★</span>`).join('');
+  const stLabel = {leyendo:'Leyendo',leido:'Leído',pendiente:'Pendiente',deseado:'Deseado',prestado:'Prestado'}[b.status]||b.status;
+
+  const loanBox = b.status==='prestado' && b.loanWho ? `
+    <div class="loan-detail-box">
+      📘 Prestado a <strong>${b.loanWho}</strong>${b.loanDate ? ` desde el ${fmtDate(b.loanDate)} (${loanDays(b.loanDate)} días)` : ''}
+    </div>` : '';
+
+  const progressSection = b.status==='leyendo' ? `
+    <div class="detail-section">
+      <div class="detail-sh">Progreso</div>
+      <div class="book-progress">
+        <div class="progress-bar"><div class="progress-fill" style="width:${b.progress||0}%"></div></div>
+        <span class="progress-label">${b.progress||0}%</span>
+      </div>
+    </div>` : '';
+
+  const notesHtml = (b.notes||[]).length
+    ? b.notes.map((n,i)=>`<div class="note-item">${n.text}<div class="note-date">${new Date(n.at).toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'})}</div><button class="note-del" onclick="deleteNote(${i})">×</button></div>`).join('')
+    : `<p style="font-size:13px;color:var(--text3);margin-bottom:6px">Sin notas aún.</p>`;
+
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-hero">
+      ${cover}
+      <div class="detail-info">
+        <div class="detail-title">${b.title}</div>
+        <div class="detail-author">${b.author||'Autor desconocido'}${b.year?' · '+b.year:''}</div>
+        <div class="book-meta" style="margin-bottom:6px">
+          <span class="badge ${b.status}">${stLabel}</span>
+          ${b.genre?`<span class="badge genre">${b.genre}</span>`:''}
+        </div>
+        <div class="d-stars">${stars}</div>
+      </div>
+    </div>
+    ${loanBox}
+    ${progressSection}
+    <div class="detail-section">
+      <div class="detail-sh">Notas y citas</div>
+      <div class="notes-list" id="notes-list">${notesHtml}</div>
+      <div class="add-note-row">
+        <textarea id="new-note" placeholder="Escribe una nota o cita memorable…" rows="2"></textarea>
+        <button onclick="addNote()">Añadir</button>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeModal('detail-modal')">Cerrar</button>
+      <button class="btn btn-primary" onclick="closeModal('detail-modal');openAddModal('${id}')">Editar</button>
+    </div>`;
+  document.getElementById('detail-modal').classList.add('open');
+}
+
+function loanDays(dateStr) {
+  if (!dateStr) return 0;
+  const d = new Date(dateStr + 'T00:00:00');
+  return Math.floor((Date.now() - d) / 86400000);
+}
+
+function addNote() {
+  const text = document.getElementById('new-note').value.trim();
+  if (!text || !currentDetailId) return;
+  const b = books.find(x=>x.id===currentDetailId);
+  if (!b) return;
+  if (!b.notes) b.notes = [];
+  b.notes.unshift({text, at: Date.now()});
+  save(); renderList(); openDetail(currentDetailId);
+}
+
+function deleteNote(idx) {
+  const b = books.find(x=>x.id===currentDetailId);
+  if (!b) return;
+  b.notes.splice(idx, 1);
+  save(); renderList(); openDetail(currentDetailId);
+}
+
+// STATS
+function renderStats() {
+  const total = books.length;
+  const read = books.filter(b=>b.status==='leido').length;
+  const reading = books.filter(b=>b.status==='leyendo').length;
+  const pending = books.filter(b=>b.status==='pendiente').length;
+  const desired = books.filter(b=>b.status==='deseado').length;
+  const loaned = books.filter(b=>b.status==='prestado').length;
+  const rated = books.filter(b=>b.rating>0);
+  const avgR = rated.length ? rated.reduce((s,b)=>s+b.rating,0)/rated.length : 0;
+  const totalNotes = books.reduce((s,b)=>s+(b.notes||[]).length,0);
+
+  const genres = {};
+  books.forEach(b => { if(b.genre) genres[b.genre] = (genres[b.genre]||0)+1; });
+  const topG = Object.entries(genres).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  const maxG = topG[0]?.[1]||1;
+
+  const byYear = {};
+  books.filter(b=>b.finishedAt).forEach(b => {
+    const y = new Date(b.finishedAt).getFullYear();
+    byYear[y] = (byYear[y]||0)+1;
+  });
+  const years = Object.keys(byYear).sort();
+  const maxY = Math.max(...Object.values(byYear),1);
+
+  const loanedBooks = books.filter(b=>b.status==='prestado');
+
+  document.getElementById('stats-content').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-number">${total}</div><div class="stat-label">Libros en biblioteca</div></div>
+      <div class="stat-card"><div class="stat-number">${read}</div><div class="stat-label">Leídos</div><div class="stat-sub">${reading} leyendo · ${pending} pend.</div></div>
+      <div class="stat-card"><div class="stat-number">${rated.length>0?avgR.toFixed(1):'—'}</div><div class="stat-label">Valoración media</div></div>
+      <div class="stat-card"><div class="stat-number">${totalNotes}</div><div class="stat-label">Notas guardadas</div></div>
+      <div class="stat-card"><div class="stat-number">${desired}</div><div class="stat-label">Lista de deseos</div></div>
+      <div class="stat-card"><div class="stat-number">${loaned}</div><div class="stat-label">Prestados</div></div>
+    </div>
+
+    ${loanedBooks.length ? `
+    <div class="section-head">Libros prestados</div>
+    <div class="loans-list">
+      ${loanedBooks.map(b => {
+        const days = loanDays(b.loanDate);
+        let dClass = 'ok', dLabel = days+' días';
+        if (days > 60) { dClass='over'; dLabel='⚠ '+days+'d'; }
+        else if (days > 30) { dClass='soon'; dLabel='⏰ '+days+'d'; }
+        const cover = b.cover ? `<img src="${b.cover}" style="width:36px;height:50px;border-radius:4px;object-fit:cover;flex-shrink:0" alt="">` : `<div style="width:36px;height:50px;border-radius:4px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-family:'Lora',serif;font-size:12px;font-weight:600;color:var(--accent);flex-shrink:0">${initials(b.title)}</div>`;
+        return `<div class="loan-card" onclick="openDetail('${b.id}')">
+          ${cover}
+          <div class="loan-card-info">
+            <div class="loan-card-title">${b.title}</div>
+            <div class="loan-card-who">📘 ${b.loanWho||'Persona desconocida'}</div>
+            <div class="loan-card-when">${b.loanDate?'Desde el '+fmtDate(b.loanDate):''}</div>
+          </div>
+          <span class="loan-card-days ${dClass}">${dLabel}</span>
+        </div>`;
+      }).join('')}
+    </div>` : ''}
+
+    ${topG.length ? `
+    <div class="section-head">Géneros más leídos</div>
+    <div class="genre-list">
+      ${topG.map(([g,c])=>`<div class="genre-row">
+        <span class="genre-name">${g}</span>
+        <div class="genre-bar-wrap"><div class="genre-bar-fill" style="width:${Math.round(c/maxG*100)}%"></div></div>
+        <span class="genre-count">${c}</span>
+      </div>`).join('')}
+    </div>` : ''}
+
+    ${years.length ? `
+    <div class="section-head">Libros terminados por año</div>
+    <div class="year-bars">
+      ${years.map(y=>`<div class="year-col">
+        <span class="year-num">${byYear[y]}</span>
+        <div class="year-bar" style="height:${Math.round(byYear[y]/maxY*72)+8}px"></div>
+        <span class="year-lbl">${y}</span>
+      </div>`).join('')}
+    </div>` : ''}
+
+    ${total===0?`<div class="empty-state"><div class="ei">📊</div><p>Añade libros para ver estadísticas aquí.</p></div>`:''}
+  `;
+}
+
+// VIEWS
+function showView(v) {
+  document.getElementById('view-library').style.display = v==='library' ? '' : 'none';
+  document.getElementById('view-stats').style.display = v==='stats' ? '' : 'none';
+  document.getElementById('nav-library').classList.toggle('active', v==='library');
+  document.getElementById('nav-stats').classList.toggle('active', v==='stats');
+  if (v==='stats') renderStats();
+}
+
+// OPEN LIBRARY SEARCH
+function olDebounce() { clearTimeout(olTimer); olTimer = setTimeout(olSearch, 550); }
+
+async function olSearch() {
+  const q = document.getElementById('ol-search').value.trim();
+  const res = document.getElementById('ol-results');
+  if (q.length < 3) { res.style.display='none'; return; }
+  res.style.display = '';
+  res.innerHTML = '<div class="spinner">Buscando…</div>';
+  try {
+    const r = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=6&fields=title,author_name,cover_i,first_publish_year,subject`);
+    const d = await r.json();
+    if (!d.docs?.length) { res.innerHTML = '<div class="spinner">Sin resultados</div>'; return; }
+    res.innerHTML = d.docs.map(doc => {
+      const ci = doc.cover_i;
+      const img = ci ? `<img src="https://covers.openlibrary.org/b/id/${ci}-S.jpg" alt="">` : `<div class="noi">📖</div>`;
+      return `<div class="ol-result" onclick='pickOL(${JSON.stringify({
+        title:doc.title,
+        author:(doc.author_name||[])[0]||'',
+        cover:ci?`https://covers.openlibrary.org/b/id/${ci}-M.jpg`:'',
+        year:doc.first_publish_year||null,
+        genre:(doc.subject||[])[0]||''
+      })})'>
+        ${img}
+        <div><div class="ol-rt">${doc.title}</div><div class="ol-ra">${(doc.author_name||[])[0]||''}</div></div>
+      </div>`;
+    }).join('');
+  } catch { res.innerHTML = '<div class="spinner">Error al buscar</div>'; }
+}
+
+function pickOL(data) {
+  document.getElementById('f-title').value = data.title||'';
+  document.getElementById('f-author').value = data.author||'';
+  document.getElementById('f-genre').value = data.genre||'';
+  document.getElementById('f-year').value = data.year||'';
+  if (data.cover) {
+    document.getElementById('f-cover').value = data.cover;
+    showCoverPreview(data.cover);
+  }
+  document.getElementById('ol-search').value = '';
+  document.getElementById('ol-results').style.display = 'none';
+}
+
+// Close modals on overlay
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target===o) o.classList.remove('open'); });
+});
+
+// SW
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+renderTabs();
+renderList();
+</script>
+</body>
+</html>
