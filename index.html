@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json">
-<title>Páginas</title>
+<title>Mis Libros y Lecturas</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap');
 
@@ -68,10 +68,18 @@ body {
 }
 .topbar h1 {
   font-family: 'Lora', serif;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 600;
   color: var(--text);
   letter-spacing: -0.3px;
+}
+
+.icon-btn {
+  background: var(--accent-light); border: 1.5px solid var(--border2);
+  color: var(--accent); width: 36px; height: 36px;
+  border-radius: 9px; font-size: 17px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
 }
 
 /* TABS */
@@ -461,8 +469,9 @@ body {
 <div class="topbar">
   <div class="topbar-brand">
     <div class="topbar-logo">📚</div>
-    <h1>páginas</h1>
+    <h1>Mis Libros y Lecturas</h1>
   </div>
+  <button class="icon-btn" onclick="openBackup()" title="Copia de seguridad">💾</button>
 </div>
 
 <div id="view-library">
@@ -600,6 +609,48 @@ body {
     </div>
     <div id="delete-row" style="display:none; margin-top:8px">
       <button class="btn btn-danger" style="width:100%" onclick="deleteBook()">Eliminar libro</button>
+    </div>
+  </div>
+</div>
+
+<!-- BACKUP MODAL -->
+<div class="modal-overlay" id="backup-modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title">💾 Copia de seguridad</div>
+
+    <div style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px">
+      <div style="font-size:13px;color:var(--text2);line-height:1.6">
+        Tus datos se guardan en el navegador de este dispositivo. Usa esta opción para <strong>exportar una copia</strong> que puedas guardar o restaurar más adelante.
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Exportar</label>
+      <button class="btn btn-primary" style="width:100%;margin-bottom:8px" onclick="exportData()">
+        📥 Descargar copia de seguridad
+      </button>
+      <div style="font-size:11px;color:var(--text3)">Descarga un archivo .json con todos tus libros, notas y datos.</div>
+    </div>
+
+    <div class="form-divider"></div>
+
+    <div class="form-group">
+      <label class="form-label">Importar / Restaurar</label>
+      <div class="cover-upload-area" onclick="document.getElementById('import-file').click()" style="padding:14px">
+        <input type="file" id="import-file" accept=".json" onchange="importData(event)" style="display:none">
+        <div class="cover-upload-text">
+          <strong>📤 Seleccionar archivo de copia</strong>
+          Toca para elegir un .json exportado anteriormente
+        </div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">⚠️ Esto reemplazará todos los datos actuales.</div>
+    </div>
+
+    <div id="backup-msg" style="display:none;padding:10px 13px;border-radius:var(--radius-sm);font-size:13px;margin-bottom:12px"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeModal('backup-modal')">Cerrar</button>
     </div>
   </div>
 </div>
@@ -1052,6 +1103,60 @@ function pickOL(data) {
   }
   document.getElementById('ol-search').value = '';
   document.getElementById('ol-results').style.display = 'none';
+}
+
+// BACKUP
+function openBackup() {
+  document.getElementById('backup-msg').style.display = 'none';
+  document.getElementById('backup-modal').classList.add('open');
+}
+
+function exportData() {
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    books: books
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `mis-libros-backup-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showBackupMsg('✅ Copia descargada correctamente. Guárdala en un lugar seguro.', 'green');
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      const imported = data.books || (Array.isArray(data) ? data : null);
+      if (!imported || !Array.isArray(imported)) throw new Error('Formato inválido');
+      if (!confirm(`¿Restaurar copia con ${imported.length} libro(s)? Se reemplazarán los datos actuales.`)) return;
+      books = imported;
+      save();
+      renderTabs();
+      renderList();
+      showBackupMsg(`✅ ${imported.length} libro(s) restaurados correctamente.`, 'green');
+      document.getElementById('import-file').value = '';
+    } catch {
+      showBackupMsg('❌ El archivo no es válido. Asegúrate de usar una copia exportada desde esta app.', 'red');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function showBackupMsg(text, color) {
+  const el = document.getElementById('backup-msg');
+  el.textContent = text;
+  el.style.display = '';
+  el.style.background = color==='green' ? 'var(--green-bg)' : 'var(--red-bg)';
+  el.style.color = color==='green' ? 'var(--green)' : 'var(--red)';
 }
 
 // Close modals on overlay
